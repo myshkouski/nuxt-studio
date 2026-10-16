@@ -104,5 +104,5 @@ export default eventHandler(async (event) => {
     prompt: finalPrompt,
     maxOutputTokens,
     temperature,
-  }).toTextStreamResponse()
+  })
 })

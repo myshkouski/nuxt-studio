@@ -166,5 +166,5 @@ export default eventHandler(async (event) => {
     system,
     prompt,
     maxOutputTokens: 2000,
-  }).toTextStreamResponse()
+  })
 })
