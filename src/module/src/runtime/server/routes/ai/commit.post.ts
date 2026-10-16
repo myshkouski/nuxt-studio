@@ -1,4 +1,4 @@
-import { streamText } from 'ai'
+import { streamText, toTextStream } from 'ai'
 import { eventHandler, readBody, createError } from 'h3'
 import { useRuntimeConfig } from '#imports'
 import { getCommitSystem } from '../../utils/ai/generate'
@@ -30,11 +30,13 @@ export default eventHandler(async (event) => {
 
   const messagePrefix = config.public.studio?.git?.commit?.messagePrefix || undefined
 
-  return streamText({
-    model: resolveAIModel(aiConfig, 'commit'),
-    system: getCommitSystem(messagePrefix),
-    prompt: changes,
-    maxOutputTokens: 60,
-    temperature: 0.3,
-  })
+  return toTextStream(
+    streamText({
+      model: resolveAIModel(aiConfig, 'commit'),
+      system: getCommitSystem(messagePrefix),
+      prompt: changes,
+      maxOutputTokens: 60,
+      temperature: 0.3,
+    }),
+  )
 })

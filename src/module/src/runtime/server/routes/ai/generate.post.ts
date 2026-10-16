@@ -1,4 +1,4 @@
-import { streamText } from 'ai'
+import { streamText, toTextStream } from 'ai'
 import { eventHandler, readBody, createError } from 'h3'
 import { useRuntimeConfig } from '#imports'
 import {
@@ -98,11 +98,13 @@ export default eventHandler(async (event) => {
   // Temperature: continue mode benefits from creativity (0.7), transform modes are more deterministic (0.3)
   const temperature = mode === 'continue' ? 0.7 : 0.3
 
-  return streamText({
-    model,
-    system,
-    prompt: finalPrompt,
-    maxOutputTokens,
-    temperature,
-  })
+  return toTextStream(
+    streamText({
+      model,
+      system,
+      prompt: finalPrompt,
+      maxOutputTokens,
+      temperature,
+    }),
+  )
 })

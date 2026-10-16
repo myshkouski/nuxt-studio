@@ -1,4 +1,4 @@
-import { streamText } from 'ai'
+import { streamText, toTextStream } from 'ai'
 import { eventHandler, createError, readBody } from 'h3'
 import { consola } from 'consola'
 import { useRuntimeConfig } from '#imports'
@@ -161,10 +161,12 @@ export default eventHandler(async (event) => {
   // Generate system prompt
   const system = getAnalyzeSystem()
 
-  return streamText({
-    model: resolveAIModel(aiConfig, 'transform'),
-    system,
-    prompt,
-    maxOutputTokens: 2000,
-  })
+  return toTextStream(
+    streamText({
+      model: resolveAIModel(aiConfig, 'transform'),
+      system,
+      prompt,
+      maxOutputTokens: 2000,
+    }),
+  )
 })
