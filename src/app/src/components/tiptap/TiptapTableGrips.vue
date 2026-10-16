@@ -208,8 +208,8 @@ watch(() => props.editor.isActive('table'), (active) => {
 
 <template>
   <div
-    ref="gripsRef"
     v-show="isActive && columnRects.length > 0"
+    ref="gripsRef"
     :style="wrapperStyle"
   >
     <!-- Column grips: centered on top border of each column -->
