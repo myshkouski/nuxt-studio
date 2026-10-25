@@ -1,4 +1,4 @@
-import { defineNuxtModule, createResolver, addPlugin, extendViteConfig, addServerHandler, addServerImports, useLogger, hasNuxtModule } from '@nuxt/kit'
+import { defineNuxtModule, createResolver, addPlugin, addTypeTemplate, extendViteConfig, addServerHandler, addServerImports, useLogger, hasNuxtModule } from '@nuxt/kit'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defu } from 'defu'
@@ -522,6 +522,26 @@ export default defineNuxtModule<ModuleOptions>({
     const runtime = (...args: string[]) => resolver.resolve('./runtime', ...args)
     const editorOptions = options.editor ?? options.meta
 
+    const nuxtOptions = nuxt.options as typeof nuxt.options & {
+      componentMeta?: { extendMetaFunctions?: Array<{ name: string, transform?: (extracted: Record<string, unknown>) => Record<string, unknown> }> }
+    }
+    nuxtOptions.componentMeta ||= {}
+    nuxtOptions.componentMeta.extendMetaFunctions = [
+      ...(nuxtOptions.componentMeta.extendMetaFunctions ?? []),
+      { name: 'defineStudioMeta', transform: extracted => ({ studio: extracted }) },
+    ]
+
+    addTypeTemplate({
+      filename: 'types/studio-macros.d.ts',
+      getContents: () => [
+        'declare global {',
+        '  function defineStudioMeta<Props = unknown>(meta: import(\'nuxt-studio/app\').StudioComponentMeta<NoInfer<Props>>): void',
+        '}',
+        'export {}',
+        '',
+      ].join('\n'),
+    })
+
     addServerImports([
       {
         name: 'setStudioUserSession',
@@ -643,27 +663,27 @@ export default defineNuxtModule<ModuleOptions>({
           clientId: options.auth?.github?.clientId || '',
           clientSecret: options.auth?.github?.clientSecret || '',
           instanceUrl: options.auth!.github!.instanceUrl!,
-          redirectUrl: '',
+          redirectURL: '',
           moderators: '',
         },
         gitlab: {
           applicationId: options.auth?.gitlab?.applicationId || '',
           applicationSecret: options.auth?.gitlab?.applicationSecret || '',
           instanceUrl: options.auth!.gitlab!.instanceUrl!,
-          redirectUrl: '',
+          redirectURL: '',
           moderators: '',
         },
         google: {
           clientId: options.auth?.google?.clientId || '',
           clientSecret: options.auth?.google?.clientSecret || '',
-          redirectUrl: '',
+          redirectURL: '',
           moderators: '',
         },
         sso: {
           serverUrl: options.auth?.sso?.serverUrl || '',
           clientId: options.auth?.sso?.clientId || '',
           clientSecret: options.auth?.sso?.clientSecret || '',
-          redirectUrl: '',
+          redirectURL: '',
         },
       },
       git: {
